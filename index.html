@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>시약 혼합 성분 분류기</title>
+  <style>
+    :root{
+      --blue:#3b82f6;
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --muted:#64748b;
+      --dark:#0b1a2e;
+    }
+    html,body{height:100%;margin:0}
+    body{
+      font-family: 'Malgun Gothic',Segoe UI,Roboto,system-ui,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+      display:flex;
+      justify-content:center;
+      padding:130px 16px 40px;  /* 배너+출처 만큼 여백 증가 */
+      box-sizing:border-box;
+    }
+
+    /* 상단 배너 */
+    .top-banner{
+      position:fixed;
+      top:0; left:0;
+      width:100%;
+      background:var(--blue);
+      color:#fff;
+      text-align:center;
+      font-weight:700;
+      font-size:20px;
+      padding:16px 8px 6px 8px;   /* 아래쪽 공간 약간 확보 */
+      z-index:1000;
+      box-shadow:0 2px 8px rgba(15,23,42,0.06);
+    }
+
+    /* 배너 아래 출처 */
+    .source-text{
+      position:fixed;
+      top:48px;     /* 배너 아래 정확히 붙도록 조정 */
+      width:100%;
+      text-align:center;
+      color:#e8efff;
+      font-size:13px;   /* 더 작은 글씨 */
+      z-index:1000;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:760px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:28px;
+      box-shadow:0 10px 30px rgba(15,23,42,0.06);
+    }
+
+    h1{
+      margin:0 0 18px 0;
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    label{display:block;margin-top:10px;font-weight:600;font-size:13px}
+    select,input{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6eefc;
+      margin-top:8px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+
+    .controls{margin-top:18px;}
+    .btn{
+      background:var(--blue);
+      color:#fff;
+      border:none;
+      padding:12px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      width:100%;
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .result-title{margin-top:22px;font-weight:700;font-size:16px}
+    .result-box{
+      margin-top:10px;
+      background:#0f172a;
+      color:#e6f0ff;
+      padding:14px;
+      border-radius:10px;
+      min-height:48px;
+      display:flex;
+      align-items:center;
+      font-weight:600;
+    }
+
+    .foot{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:640px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- 배너 -->
+  <div class="top-banner">최근 5년간 폐기물 사고 피해자 211명</div>
+  <div class="source-text">출처 : Sisajournal</div>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>시약 혼합 성분 분류기</h1>
+
+      <div class="grid">
+        <div>
+          <label for="chemA">시약 A</label>
+          <select id="chemA">
+            <option value="HCl">염산 (HCl)</option>
+            <option value="NaOH">수산화나트륨 (NaOH)</option>
+            <option value="CuSO4">황산구리 (CuSO4)</option>
+            <option value="EtOH">에탄올 (EtOH)</option>
+          </select>
+
+          <label for="mA">몰농도 (M)</label>
+          <input id="mA" type="number" step="any" min="0" value="0.1" />
+
+          <label for="vA">부피 (mL)</label>
+          <input id="vA" type="number" step="any" min="0" value="100" />
+        </div>
+
+        <div>
+          <label for="chemB">시약 B</label>
+          <select id="chemB">
+            <option value="HCl">염산 (HCl)</option>
+            <option value="NaOH">수산화나트륨 (NaOH)</option>
+            <option value="CuSO4">황산구리 (CuSO4)</option>
+            <option value="EtOH">에탄올 (EtOH)</option>
+          </select>
+
+          <label for="mB">몰농도 (M)</label>
+          <input id="mB" type="number" step="any" min="0" value="0.1" />
+
+          <label for="vB">부피 (mL)</label>
+          <input id="vB" type="number" step="any" min="0" value="100" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="calcBtn" class="btn">계산하기</button>
+      </div>
+
+      <div class="result-title">결과</div>
+      <div id="out" class="result-box">아직 계산하지 않았습니다.</div>
+
+      <div class="foot">※ 이 도구는 교육용 간이 분류기입니다. 실제 폐기 결정은 실험실 안전 규정을 따르세요.</div>
+    </div>
+  </div>
+
+  <script>
+    const calcBtn = document.getElementById('calcBtn');
+    const out = document.getElementById('out');
+
+    function moles(chem, M, V_L){
+      const n = M * V_L;
+      if(chem === 'HCl') return {H:n, OH:0, Cu:0, SO4:0, Na:0, Cl:n, EtOH:0};
+      if(chem === 'NaOH') return {H:0, OH:n, Cu:0, SO4:0, Na:n, Cl:0, EtOH:0};
+      if(chem === 'CuSO4') return {H:0, OH:0, Cu:n, SO4:n, Na:0, Cl:0, EtOH:0};
+      if(chem === 'EtOH') return {H:0, OH:0, Cu:0, SO4:0, Na:0, Cl:0, EtOH:n};
+      return {H:0, OH:0, Cu:0, SO4:0, Na:0, Cl:0, EtOH:0};
+    }
+
+    function disposalLabel(type){
+      if(type === 'acid') return '산 폐수통에 버려주세요.';
+      if(type === 'base') return '염기 폐수통에 버려주세요.';
+      if(type === 'organic') return '유기용매 폐기통에 버려주세요.';
+      if(type === 'inorganic') return '무기 폐수 폐기통에 버려주세요.';
+      if(type === 'neutral') return '중성 폐수통에 버려주세요.';
+      return '폐기 분류 불가 — 안전 규정 확인 요망.';
+    }
+
+    calcBtn.addEventListener('click', ()=>{
+      const chemA = document.getElementById('chemA').value;
+      const chemB = document.getElementById('chemB').value;
+      const mA = parseFloat(document.getElementById('mA').value) || 0;
+      const mB = parseFloat(document.getElementById('mB').value) || 0;
+      const vA = (parseFloat(document.getElementById('vA').value) || 0)/1000;
+      const vB = (parseFloat(document.getElementById('vB').value) || 0)/1000;
+
+      const A = moles(chemA, mA, vA);
+      const B = moles(chemB, mB, vB);
+      const S = {
+        H: A.H + B.H,
+        OH: A.OH + B.OH,
+        Cu: A.Cu + B.Cu,
+        SO4: A.SO4 + B.SO4,
+        EtOH: A.EtOH + B.EtOH
+      };
+
+      const neutral = Math.min(S.H, S.OH);
+      S.H -= neutral;
+      S.OH -= neutral;
+
+      if(S.Cu > 0 && S.OH > 0){
+        const ppt = Math.min(S.Cu, S.OH / 2);
+        S.Cu -= ppt;
+        S.OH -= ppt * 2;
+      }
+
+      let finalType = '';
+      if(S.H > 1e-12) finalType = 'acid';
+      else if(S.OH > 1e-12) finalType = 'base';
+      else if(S.EtOH > 1e-12) finalType = 'organic';
+      else finalType = 'inorganic';
+
+      out.textContent = 
+        `${finalType === 'acid' ? '산성'
+          : finalType === 'base' ? '염기성'
+          : finalType === 'organic' ? '유기'
+          : '무기'} — ${disposalLabel(finalType)}`;
+    });
+  </script>
+</body>
+</html>
