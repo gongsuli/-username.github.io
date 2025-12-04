@@ -19,11 +19,16 @@
       color:var(--dark);
       display:flex;
       justify-content:center;
-      padding:130px 16px 40px;  /* 배너+출처 만큼 여백 증가 */
+      padding:130px 16px 40px; 
       box-sizing:border-box;
     }
 
-    /* 상단 배너 */
+    /* 배너를 하이퍼링크로 처리 */
+    .top-banner-link{
+      text-decoration:none;
+      color:white;
+    }
+
     .top-banner{
       position:fixed;
       top:0; left:0;
@@ -33,20 +38,10 @@
       text-align:center;
       font-weight:700;
       font-size:20px;
-      padding:16px 8px 6px 8px;   /* 아래쪽 공간 약간 확보 */
+      padding:16px 8px 16px 8px; 
       z-index:1000;
       box-shadow:0 2px 8px rgba(15,23,42,0.06);
-    }
-
-    /* 배너 아래 출처 */
-    .source-text{
-      position:fixed;
-      top:48px;     /* 배너 아래 정확히 붙도록 조정 */
-      width:100%;
-      text-align:center;
-      color:#e8efff;
-      font-size:13px;   /* 더 작은 글씨 */
-      z-index:1000;
+      cursor:pointer;
     }
 
     .wrap{
@@ -111,16 +106,24 @@
       font-weight:600;
     }
 
-    .foot{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+    .foot{
+      margin-top:12px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+    }
+
     @media (max-width:640px){
       .grid{grid-template-columns:1fr}
     }
   </style>
 </head>
 <body>
-  <!-- 배너 -->
-  <div class="top-banner">최근 5년간 폐기물 사고 피해자 211명</div>
-  <div class="source-text">출처 : Sisajournal</div>
+
+  <!-- 클릭 가능한 배너 -->
+  <a class="top-banner-link" href="https://www.joongang.co.kr/article/25376387" target="_blank">
+    <div class="top-banner">시사저널 “5년 간 폐기물 사고 피해 228건”</div>
+  </a>
 
   <div class="wrap">
     <div class="card">
